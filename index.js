@@ -81,12 +81,37 @@ async function run() {
 
     // users collections 
 
+      app.get("/users", async(req, res)=>{
+        const cursor = usersCollection.find();
+        const result = await cursor.toArray();
+        res.send(result)
+      })
+
       app.post("/users", async(req, res)=>{
         const user = req.body;
         const result = await usersCollection.insertOne(user);
         res.send(result)
       })
 
+      app.patch("/users", async(req, res)=>{
+        const email = (req.body.email);
+        const query = {email: email}
+        const updatedDoc = {
+          $set: {
+            email: email,
+            lastSignInTime: req.body.lastSignInTime
+          }
+        }
+        const result = await usersCollection.updateOne(query, updatedDoc);
+        res.send(result)
+      })
+
+      app.delete("/users/:id", async(req, res)=>{
+        const id = req.params.id;
+        const query = {_id: new ObjectId(id)}
+        const result = await usersCollection.deleteOne(query);
+        res.send(result)
+      })
 
 
 
